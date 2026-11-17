@@ -17,6 +17,8 @@
 <resources>
     <!-- Defaults for Secure -->
 
-    <!-- Default for LineageSettings.Secure.STATS_COLLECTION -->
-    <bool name="def_stats_collection">true</bool>
+    <!-- Default for LineageSettings.Secure.STATS_COLLECTION.
+         Local change (unofficial build): telemetry collection is removed from
+         this device, so the default must not be opt-in-style "true". -->
+    <bool name="def_stats_collection">false</bool>
 </resources>

@@ -22,6 +22,15 @@ lineage_generator {
     name: "generated_kernel_includes",
 
     // The headers make command
+    //
+    // NOTE (local patch, Galaxy M32): O= must be absolute. $(genDir) is a
+    // relative path ("<OUT_DIR>/soong/..."), and `make -C <kernel>` resolves a
+    // relative O= against the kernel directory. With a non-default OUT_DIR
+    // (e.g. out-india) kbuild then looks for scripts/ inside
+    // <kernel>/out-india/... and dies with "No rule to make target
+    // 'scripts/Makefile.ubsan'". Resolve it with readlink -f in backticks:
+    // soong's Expand has no "$$" escape (it treats "$$(cmd)" as an unknown
+    // variable), but backticks pass through untouched.
     cmd: "set -e; " +
          "(cd $(KERNEL_BUILD_OUT_PREFIX).; " +
          "if [ -n \"$(TARGET_KERNEL_PLATFORM_TARGET)\" ]; then " +
@@ -31,7 +40,7 @@ lineage_generator {
          "    gzip -d $(genDir)/kernel-uapi-headers.tar.gz; " +
          "    tar -xf $(genDir)/kernel-uapi-headers.tar -C $(genDir); " +
          "else " +
-         "    $(PATH_OVERRIDE_SOONG) $(KERNEL_MAKE_CMD) $(KERNEL_MAKE_FLAGS) -C $(TARGET_KERNEL_SOURCE) O=$(KERNEL_BUILD_OUT_PREFIX)$(genDir) ARCH=$(KERNEL_ARCH) $(KERNEL_CROSS_COMPILE) headers_install; " +
+         "    $(PATH_OVERRIDE_SOONG) $(KERNEL_MAKE_CMD) $(KERNEL_MAKE_FLAGS) -C $(TARGET_KERNEL_SOURCE) O=`readlink -f $(KERNEL_BUILD_OUT_PREFIX)$(genDir)` ARCH=$(KERNEL_ARCH) $(KERNEL_CROSS_COMPILE) headers_install; " +
          "fi; " +
          "vendor/lineage/tools/clean_headers.sh $(KERNEL_BUILD_OUT_PREFIX)$(genDir))",
 

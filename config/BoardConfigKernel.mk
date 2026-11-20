@@ -193,10 +193,14 @@ ifneq ($(TARGET_KERNEL_ADDITIONAL_FLAGS),)
 endif
 
 # Set the out dir for the kernel's O= arg
-# This needs to be an absolute path, so only set this if the standard out dir isn't used
+#
+# O= must be absolute, because `make -C <kernel> O=<relative>` resolves the
+# relative path against the kernel directory. Any RELATIVE OUT_DIR (not just
+# the literal "out") therefore needs the build top as prefix; only an already
+# absolute OUT_DIR can be used as-is.
 OUT_DIR_PREFIX := $(shell echo $(OUT_DIR) | sed -e 's|/target/.*$$||g')
 KERNEL_BUILD_OUT_PREFIX :=
-ifeq ($(OUT_DIR_PREFIX),out)
+ifeq ($(filter /%,$(OUT_DIR)),)
     KERNEL_BUILD_OUT_PREFIX := $(BUILD_TOP)/
 endif
 
